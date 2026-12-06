@@ -10,6 +10,7 @@ from Configuracio_ambiental import ConfiguracionAmbiental
 from Cultivo import Cultivo
 from Medicion import Medicion
 from sistema_monitoreo import SistemaMonitoreo
+from mqtt_cliente import ClienteMQTT
 
 
 class InterfazGrafica:
@@ -95,6 +96,7 @@ class InterfazGrafica:
         self._crear_mediciones()
         self._crear_configuracion()
         self._crear_resumen()
+        self._crear_control_mqtt()
         self.pestanas.bind("<<NotebookTabChanged>>", lambda evento: self.actualizar_resumen())
         self.estado_texto = tk.StringVar(value="Preparando el sistema...")
         pie = ttk.Frame(ventana, style="Status.TFrame", padding=(15, 8))
@@ -105,6 +107,48 @@ class InterfazGrafica:
             side="right")
         ventana.bind("<Control-r>", self.refrescar_datos)
         self.actualizar_tablas()
+
+    def _crear_control_mqtt(self):
+        self.mqtt = ClienteMQTT()
+
+        panel = ttk.Frame(self.pestanas, padding=20)
+        self.pestanas.add(panel, text="Control MQTT")
+
+        ttk.Label(
+            panel,
+            text="CONTROL REMOTO DE CULTIVOS",
+            font=("Arial", 18, "bold")
+        ).pack(pady=15)
+
+        ttk.Button(
+            panel, text="Conectar MQTT",
+            command=self.mqtt.conectar
+        ).pack(pady=10)
+
+        ttk.Button(
+            panel, text="Encender LED",
+            command=lambda: self.mqtt.publicar(
+                "cultivos/jesuscamacho-cell/led", "ON")
+        ).pack(pady=5)
+
+        ttk.Button(
+            panel, text="Apagar LED",
+            command=lambda: self.mqtt.publicar(
+                "cultivos/jesuscamacho-cell/led", "OFF")
+        ).pack(pady=5)
+
+        ttk.Button(
+            panel, text="Activar buzzer",
+            command=lambda: self.mqtt.publicar(
+                "cultivos/jesuscamacho-cell/buzzer", "ON")
+        ).pack(pady=5)
+
+        ttk.Button(
+            panel, text="Desactivar buzzer",
+            command=lambda: self.mqtt.publicar(
+                "cultivos/jesuscamacho-cell/buzzer", "OFF")
+        ).pack(pady=5)
+
 
     def refrescar_datos(self, evento=None):
         """Recarga el contenido del Excel desde un boton o con Ctrl+R."""

@@ -11,6 +11,7 @@ __pycache__/
 # Configuración de PyCharm
 .idea/
 
+
 # Archivos temporales y comprimidos
 ~$*.xlsx
 *.zip
